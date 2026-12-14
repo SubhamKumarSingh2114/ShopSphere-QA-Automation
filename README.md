@@ -4,6 +4,7 @@ A full-stack, production-style e-commerce application built with **FastAPI**, **
 
 ## Live Production URLs
 
+- **Frontend (Vercel)**: https://shop-sphere-qa-automation.vercel.app
 - **Backend API (Render)**: https://shopsphere-api-ffzt.onrender.com
 - **Backend Health Check**: https://shopsphere-api-ffzt.onrender.com/health (`database_dialect: postgresql`, `environment: production`)
 - **Swagger API Documentation**: https://shopsphere-api-ffzt.onrender.com/docs

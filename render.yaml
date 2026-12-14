@@ -15,6 +15,6 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: CORS_ORIGINS
-        value: '["https://shopsphere-qa-automation.vercel.app","http://localhost:5173"]'
+        value: '["https://shop-sphere-qa-automation.vercel.app","http://localhost:5173"]'
       - key: PYTHON_VERSION
         value: "3.11.9"
