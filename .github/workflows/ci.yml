@@ -1,0 +1,86 @@
+name: ShopSphere CI & QA Automation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  qa-pipeline:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: shopsphere_test
+          POSTGRES_PASSWORD: shopsphere_test_password
+          POSTGRES_DB: shopsphere_test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://shopsphere_test:shopsphere_test_password@localhost:5432/shopsphere_test_db
+      SECRET_KEY: ${{ secrets.JWT_SECRET_KEY || 'ci-test-secret-key-shopsphere' }}
+      API_BASE_URL: http://127.0.0.1:8000
+      UI_BASE_URL: http://127.0.0.1:5173
+      HEADLESS: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Configure Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install backend dependencies
+        run: |
+          cd backend
+          pip install -r requirements.txt
+
+      - name: Run Alembic migrations
+        run: |
+          cd backend
+          alembic upgrade head
+
+      - name: Install frontend dependencies & build
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+
+      - name: Install QA automation dependencies
+        run: |
+          cd qa-automation
+          pip install -r requirements.txt
+
+      - name: Start backend & frontend servers
+        run: |
+          cd backend && uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+          cd frontend && npm run dev -- --port 5173 &
+          sleep 5
+
+      - name: Run PyTest API & Selenium UI tests
+        run: |
+          cd qa-automation
+          pytest --alluredir=../reports/allure-results
+
+      - name: Upload HTML & Allure reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-test-reports
+          path: reports/

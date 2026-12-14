@@ -1,0 +1,30 @@
+name: Deploy Backend to Render
+
+on:
+  workflow_run:
+    workflows: [ "ShopSphere CI & QA Automation" ]
+    types: [ completed ]
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy-render:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render Deploy Hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL secret is not configured."
+            exit 1
+          fi
+          curl -f -sS -X POST "$RENDER_DEPLOY_HOOK_URL"
+
+      - name: Verify Backend Health Endpoint
+        if: ${{ vars.BACKEND_URL != '' }}
+        run: |
+          sleep 30
+          curl -f -sS "${{ vars.BACKEND_URL }}/health" | grep -q '"status":"healthy"'

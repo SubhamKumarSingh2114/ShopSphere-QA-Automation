@@ -1,0 +1,20 @@
+name: Production Uptime & Health Check
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Backend Health Endpoint
+        if: ${{ vars.BACKEND_URL != '' }}
+        run: |
+          curl -f -sS "${{ vars.BACKEND_URL }}/health" | grep -q '"status":"healthy"'
+
+      - name: Check Frontend Availability
+        if: ${{ vars.FRONTEND_URL != '' }}
+        run: |
+          curl -f -sS -I "${{ vars.FRONTEND_URL }}" | head -n 5

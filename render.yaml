@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: shopsphere-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && alembic upgrade head
+    startCommand: gunicorn app.main:app -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: '["https://shopsphere-qa-automation.vercel.app","http://localhost:5173"]'
+      - key: PYTHON_VERSION
+        value: "3.11.9"

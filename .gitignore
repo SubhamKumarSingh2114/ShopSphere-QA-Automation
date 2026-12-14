@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+*.db
+*.sqlite3
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+
+# QA & Reports
+.pytest_cache/
+reports/allure-results/
+reports/screenshots/
+*.log
+
+# Environment & Secrets
+.env
+.env.local
