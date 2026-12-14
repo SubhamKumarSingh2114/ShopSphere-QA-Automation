@@ -110,6 +110,8 @@ def health_check(db: Session = Depends(get_db)):
     return {
         "status": "healthy",
         "database": db_status,
+        "database_dialect": engine.dialect.name,
+        "environment": settings.ENVIRONMENT,
         "service": settings.APP_NAME,
         "version": settings.APP_VERSION,
     }
