@@ -2,6 +2,13 @@
 
 A full-stack, production-style e-commerce application built with **FastAPI**, **React + Vite**, **PostgreSQL / SQLAlchemy + Alembic**, and an independent **PyTest + Selenium WebDriver + Postman** QA automation framework with **Docker** and **GitHub Actions CI/CD**.
 
+## Live Production URLs
+
+- **Backend API (Render)**: https://shopsphere-api-ffzt.onrender.com
+- **Backend Health Check**: https://shopsphere-api-ffzt.onrender.com/health (`database_dialect: postgresql`, `environment: production`)
+- **Swagger API Documentation**: https://shopsphere-api-ffzt.onrender.com/docs
+- **GitHub Repository**: https://github.com/SubhamKumarSingh2114/ShopSphere-QA-Automation
+
 ## System Architecture
 
 - **Frontend (`frontend/`)**: React 18, Vite, React Router, responsive CSS.
